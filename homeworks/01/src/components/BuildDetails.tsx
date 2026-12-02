@@ -1,5 +1,5 @@
-import { heroes } from '../data/heroes';
-import { itemStages, positions, situations } from '../data/options';
+import { heroById } from '../data/heroes';
+import { itemStages, positionById, situationById } from '../data/options';
 import { ItemStrip } from './ItemStrip';
 import { SkillPlanner } from './SkillPlanner';
 import type { Build, HeroId } from '../types';
@@ -17,7 +17,7 @@ function HeroTags({ ids }: { ids: HeroId[] }) {
   return (
     <ul className="hero-tags">
       {ids.map((id) => {
-        const hero = heroes.find((entry) => entry.id === id)!;
+        const hero = heroById.get(id)!;
         return (
           <li key={id}>
             <img src={hero.image} alt="" width="80" height="45" />
@@ -30,8 +30,8 @@ function HeroTags({ ids }: { ids: HeroId[] }) {
 }
 
 export function BuildDetails({ build, onEdit, onDelete, disabled }: Props) {
-  const hero = heroes.find((entry) => entry.id === build.heroId)!;
-  const role = positions.find((entry) => entry.value === build.position)!;
+  const hero = heroById.get(build.heroId)!;
+  const role = positionById.get(build.position)!;
 
   return (
     <div className={`build-details hero-${hero.id}`}>
@@ -46,7 +46,7 @@ export function BuildDetails({ build, onEdit, onDelete, disabled }: Props) {
           <h1>{build.title}</h1>
           <div className="tags">
             {build.situationIds.map((id) => (
-              <span className="tag" key={id}>{situations.find((entry) => entry.value === id)!.label}</span>
+              <span className="tag" key={id}>{situationById.get(id)!.label}</span>
             ))}
           </div>
           <div className="detail-actions">

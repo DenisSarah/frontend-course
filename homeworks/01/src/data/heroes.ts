@@ -74,3 +74,5 @@ export const heroes: Hero[] = [
     ],
   },
 ];
+
+export const heroById = new Map<string, Hero>(heroes.map((hero) => [hero.id, hero]));

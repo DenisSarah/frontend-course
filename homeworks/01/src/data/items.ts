@@ -55,3 +55,5 @@ export const items: Item[] = [
   { id: "ward_sentry", name: "Sentry Ward", image: "/assets/items/ward_sentry.png" },
   { id: "dust", name: "Dust of Appearance", image: "/assets/items/dust.png" },
 ];
+
+export const itemById = new Map(items.map((item) => [item.id, item]));

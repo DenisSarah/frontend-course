@@ -1,4 +1,4 @@
-import { items } from '../data/items';
+import { itemById } from '../data/items';
 
 interface Props {
   ids: string[];
@@ -9,7 +9,7 @@ export function ItemStrip({ ids, names = false }: Props) {
   return (
     <ol className={names ? 'item-strip with-names' : 'item-strip'}>
       {ids.map((id, index) => {
-        const item = items.find((entry) => entry.id === id)!;
+        const item = itemById.get(id)!;
         return (
           <li key={`${id}-${index}`} title={`${index + 1}. ${item.name}`}>
             <div className="item-slot">

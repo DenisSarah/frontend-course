@@ -1,16 +1,8 @@
-import { heroes } from '../data/heroes';
-import { items } from '../data/items';
-import { itemStages, positions, situations } from '../data/options';
+import { heroById } from '../data/heroes';
+import { itemById } from '../data/items';
+import { itemStages, positionById, situationById } from '../data/options';
+import { normalizeText } from './text';
 import type { AbilityKey, Build, BuildDraft, Filters, HeroId, SkillPick } from '../types';
-
-const heroIds = new Set<string>(heroes.map((hero) => hero.id));
-const itemIds = new Set(items.map((item) => item.id));
-const situationIds = new Set<string>(situations.map((situation) => situation.value));
-const positionIds = new Set<number>(positions.map((position) => position.value));
-
-function normalize(value: string) {
-  return value.trim().toLowerCase().replaceAll('ё', 'е');
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -27,11 +19,11 @@ function isSkillPick(value: unknown): value is SkillPick {
 function hasDraftShape(value: unknown): value is BuildDraft {
   if (!isRecord(value)) return false;
   if (typeof value.title !== 'string' || typeof value.description !== 'string' || typeof value.talentNotes !== 'string') return false;
-  if (typeof value.heroId !== 'string' || !heroIds.has(value.heroId)) return false;
-  if (typeof value.position !== 'number' || !positionIds.has(value.position)) return false;
-  if (!isStringArray(value.allyIds) || value.allyIds.some((id) => !heroIds.has(id))) return false;
-  if (!isStringArray(value.enemyIds) || value.enemyIds.some((id) => !heroIds.has(id))) return false;
-  if (!isStringArray(value.situationIds) || value.situationIds.some((id) => !situationIds.has(id))) return false;
+  if (typeof value.heroId !== 'string' || !heroById.has(value.heroId)) return false;
+  if (typeof value.position !== 'number' || !positionById.has(value.position)) return false;
+  if (!isStringArray(value.allyIds) || value.allyIds.some((id) => !heroById.has(id))) return false;
+  if (!isStringArray(value.enemyIds) || value.enemyIds.some((id) => !heroById.has(id))) return false;
+  if (!isStringArray(value.situationIds) || value.situationIds.some((id) => !situationById.has(id))) return false;
   if (!Array.isArray(value.skillBuild) || !value.skillBuild.every(isSkillPick)) return false;
   if (!isRecord(value.itemBuild) || Object.keys(value.itemBuild).length !== itemStages.length) return false;
   const stages = value.itemBuild;
@@ -39,7 +31,7 @@ function hasDraftShape(value: unknown): value is BuildDraft {
 }
 
 export function createEmptyDraft(heroId: HeroId = 'antimage'): BuildDraft {
-  const hero = heroes.find((entry) => entry.id === heroId);
+  const hero = heroById.get(heroId);
   if (!hero) throw new Error('Герой не найден.');
   return {
     title: '',
@@ -99,7 +91,7 @@ export function validateDraft(draft: BuildDraft): string {
   for (const stage of itemStages) {
     const stageItems = draft.itemBuild[stage.value];
     if (stageItems.length > 8) return 'На каждом этапе можно выбрать не больше восьми предметов.';
-    if (stageItems.some((id) => !itemIds.has(id))) return 'Выберите предметы из каталога.';
+    if (stageItems.some((id) => !itemById.has(id))) return 'Выберите предметы из каталога.';
   }
   if (itemStages.every((stage) => draft.itemBuild[stage.value].length === 0)) return 'Добавьте хотя бы один предмет.';
   const skillError = validateSkillBuild(draft.skillBuild);
@@ -122,10 +114,10 @@ export function isStoredBuilds(value: unknown): value is Build[] {
 }
 
 export function filterBuilds(builds: Build[], filters: Filters): Build[] {
-  const search = normalize(filters.search);
+  const search = normalizeText(filters.search);
   return builds.filter((build) => {
-    const hero = heroes.find((entry) => entry.id === build.heroId);
-    const text = normalize(`${build.title} ${hero?.name ?? ''} ${build.description}`);
+    const hero = heroById.get(build.heroId);
+    const text = normalizeText(`${build.title} ${hero?.name ?? ''} ${build.description}`);
     return text.includes(search)
       && (filters.heroId === '' || build.heroId === filters.heroId)
       && (filters.position === '' || build.position === filters.position)

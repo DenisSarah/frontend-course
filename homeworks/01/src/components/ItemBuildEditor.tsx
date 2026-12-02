@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
-import { items } from '../data/items';
-import { itemStages } from '../data/options';
+import { itemById, items } from '../data/items';
+import { itemStageById, itemStages } from '../data/options';
+import { normalizeText } from '../lib/text';
 import type { BuildDraft, ItemStage } from '../types';
 
 interface ItemBuildEditorProps {
@@ -12,10 +13,10 @@ export function ItemBuildEditor({ value, onChange }: ItemBuildEditorProps) {
   const [activeStage, setActiveStage] = useState<ItemStage>('start');
   const [search, setSearch] = useState('');
   const id = useId();
-  const stage = itemStages.find((entry) => entry.value === activeStage)!;
+  const stage = itemStageById.get(activeStage)!;
   const selectedItems = value[activeStage];
-  const query = search.trim().toLowerCase().replaceAll('ё', 'е');
-  const visibleItems = items.filter((item) => item.name.toLowerCase().replaceAll('ё', 'е').includes(query));
+  const query = normalizeText(search);
+  const visibleItems = items.filter((item) => normalizeText(item.name).includes(query));
   const full = selectedItems.length >= 8;
 
   function addItem(itemId: string) {
@@ -65,7 +66,7 @@ export function ItemBuildEditor({ value, onChange }: ItemBuildEditorProps) {
           ) : (
             <ol className="item-shop-slots" aria-label={`Порядок покупки: ${stage.label}`}>
               {selectedItems.map((itemId, index) => {
-                const item = items.find((option) => option.id === itemId);
+                const item = itemById.get(itemId);
                 const name = item?.name || itemId;
 
                 return (

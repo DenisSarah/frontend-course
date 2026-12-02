@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useBuilds } from './hooks/useBuilds';
 import { createEmptyDraft, filterBuilds } from './lib/builds';
 import { emptyFilters } from './data/options';
-import { heroes } from './data/heroes';
+import { heroById, heroes } from './data/heroes';
 import { BuildCard } from './components/BuildCard';
 import { BuildDetails } from './components/BuildDetails';
 import { BuildFilters } from './components/BuildFilters';
@@ -20,7 +20,7 @@ export function App() {
   const [actionError, setActionError] = useState('');
   const visibleBuilds = useMemo(() => filterBuilds(builds, filters), [builds, filters]);
   const activeBuild = 'id' in view ? builds.find((build) => build.id === view.id) : undefined;
-  const collectionTitle = filters.heroId ? heroes.find((hero) => hero.id === filters.heroId)?.name : 'Все сборки';
+  const collectionTitle = filters.heroId ? heroById.get(filters.heroId)?.name : 'Все сборки';
   const deleting = confirm === 'delete';
 
   useEffect(() => {
