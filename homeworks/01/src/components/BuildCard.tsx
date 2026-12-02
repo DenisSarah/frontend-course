@@ -1,6 +1,6 @@
 import { memo } from 'react';
-import { heroes } from '../data/heroes';
-import { itemStages, positions, situations } from '../data/options';
+import { heroById } from '../data/heroes';
+import { itemStages, positionById, situationById } from '../data/options';
 import { ItemStrip } from './ItemStrip';
 import type { Build } from '../types';
 
@@ -10,8 +10,8 @@ interface Props {
 }
 
 export const BuildCard = memo(function BuildCard({ build, onOpen }: Props) {
-  const hero = heroes.find((entry) => entry.id === build.heroId)!;
-  const role = positions.find((entry) => entry.value === build.position)!;
+  const hero = heroById.get(build.heroId)!;
+  const role = positionById.get(build.position)!;
   const coreItems = build.itemBuild.core;
   const preview = coreItems.length > 0 ? coreItems
     : itemStages.flatMap((stage) => build.itemBuild[stage.value]);
@@ -29,7 +29,7 @@ export const BuildCard = memo(function BuildCard({ build, onOpen }: Props) {
         <h3>{build.title}</h3>
         <p className="card-description">{build.description || 'Описание пока не добавлено.'}</p>
         <div className="tags">
-          {build.situationIds.slice(0, 2).map((id) => <span className="tag" key={id}>{situations.find((entry) => entry.value === id)!.label}</span>)}
+          {build.situationIds.slice(0, 2).map((id) => <span className="tag" key={id}>{situationById.get(id)!.label}</span>)}
         </div>
         <div className="card-items">
           <p>{coreItems.length ? 'Основные предметы' : 'Предметы'}</p>

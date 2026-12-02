@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { heroes } from '../data/heroes';
+import { heroById, heroes } from '../data/heroes';
 import { positions, situations } from '../data/options';
 import { validateDraft } from '../lib/builds';
 import type { BuildDraft, HeroId, Position, SituationId, SkillPick } from '../types';
@@ -19,7 +19,7 @@ export function BuildForm({ initial, editing, onSave, onCancel }: BuildFormProps
   const [draft, setDraft] = useState<BuildDraft>(initial);
   const [error, setError] = useState('');
   const titleRef = useRef<HTMLInputElement>(null);
-  const hero = heroes.find((option) => option.id === draft.heroId) || heroes[0];
+  const hero = heroById.get(draft.heroId) ?? heroes[0];
 
   useEffect(() => {
     titleRef.current?.focus();
