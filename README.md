@@ -8,6 +8,7 @@ mini-homeworks/
 homeworks/
   01/       — сборки Dota 2 (React + TypeScript + localStorage)
   02/       — журнал матчей Dota 2 (React + Express)
+final-project/ — Атлас обзора: тактическая карта вардов Dota 2
 ```
 
 ## ДЗ 1 в браузере
@@ -57,3 +58,7 @@ pnpm dev:hw01
 pnpm build
 pnpm lint
 ```
+
+## Итоговый проект
+
+[Атлас обзора](https://ward-atlas-denissarah.workcodexgpt.chatgpt.site/) · [API](https://ward-atlas-denissarah.workcodexgpt.chatgpt.site/api/spots) · [Код и инструкция](final-project/README.md).
