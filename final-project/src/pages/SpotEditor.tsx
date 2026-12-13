@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { phaseLabels, sideLabels, spotSchema, wardLabels } from '../../shared/model';
+import { fieldErrors, phaseLabels, sideLabels, spotSchema, wardLabels } from '../../shared/model';
 import type { Spot, SpotInput } from '../../shared/model';
-import { ApiError, useMutation, useResource } from '../api';
-import { BackLink, Loading, RequestError, useNotice } from '../ui';
+import { ApiError, spotPath, useMutation, useResource } from '../api';
+import { BackLink, Loading, RequestError, SelectOptions, useNotice } from '../ui';
 import WardMap from '../WardMap';
 
-type Draft = Omit<SpotInput, 'x' | 'y'> & { x: string; y: string };
+type Draft = Record<keyof SpotInput, string>;
 type Errors = Partial<Record<keyof Draft, string>>;
 const blank: Draft = { title: '', side: 'radiant', ward: 'observer', phase: 'lane', note: '', x: '', y: '' };
 
@@ -25,12 +25,12 @@ function SpotForm({ spot }: { spot?: Spot }) {
   const notify = useNotice();
   const { search } = useLocation();
   const navigate = useNavigate();
-  const detailPath = spot ? '/spots/' + encodeURIComponent(spot.id) : '/';
+  const detailPath = spot ? spotPath(spot.id) : '/';
   const cancelUrl = detailPath + search;
   const title = spot ? 'Редактирование точки' : 'Новая точка';
   useEffect(() => { document.title = title + ' — Атлас обзора'; }, [title]);
 
-  function change<K extends keyof Draft>(key: K, value: Draft[K]) {
+  function change(key: keyof Draft, value: string) {
     setDraft((previous) => ({ ...previous, [key]: value }));
     setErrors((previous) => ({ ...previous, [key]: undefined }));
     setMessage('');
@@ -42,13 +42,15 @@ function SpotForm({ spot }: { spot?: Spot }) {
     setMessage('');
   }
 
+  const x = draft.x === '' ? NaN : Number(draft.x);
+  const y = draft.y === '' ? NaN : Number(draft.y);
+
   async function save(event: FormEvent) {
     event.preventDefault();
     if (pending) return;
-    const checked = spotSchema.safeParse({ ...draft, x: draft.x === '' ? undefined : Number(draft.x), y: draft.y === '' ? undefined : Number(draft.y) });
+    const checked = spotSchema.safeParse({ ...draft, x, y });
     if (!checked.success) {
-      const next: Errors = {};
-      for (const issue of checked.error.issues) next[issue.path[0] as keyof Draft] ??= issue.message;
+      const next = fieldErrors(checked.error);
       setErrors(next);
       document.getElementById('field-' + Object.keys(next)[0])?.focus();
       return;
@@ -59,7 +61,7 @@ function SpotForm({ spot }: { spot?: Spot }) {
       const saved = await run<Spot>(spot ? detailPath : '/spots', spot ? 'PUT' : 'POST', checked.data);
       if (saved) {
         notify(spot ? 'Изменения сохранены.' : 'Точка добавлена в атлас.');
-        navigate('/spots/' + encodeURIComponent(saved.data.id) + search, { replace: true });
+        navigate(spotPath(saved.data.id) + search, { replace: true });
       }
     } catch (error) {
       if (error instanceof ApiError) setErrors(error.fields);
@@ -73,8 +75,16 @@ function SpotForm({ spot }: { spot?: Spot }) {
   function errorFor(key: keyof Draft) {
     return errors[key] && <small className="field-error" id={'error-' + key}>{errors[key]}</small>;
   }
-  const x = Number(draft.x);
-  const y = Number(draft.y);
+  function selectField(key: 'ward' | 'side' | 'phase', title: string, labels: Record<string, string>) {
+    return <label className="field">
+      <span id={'label-' + key}>{title}</span>
+      <select {...field(key)} value={draft[key]} onChange={(e) => change(key, e.target.value)}>
+        <SelectOptions labels={labels} />
+      </select>
+      {errorFor(key)}
+    </label>;
+  }
+
   const selected = x >= 1 && x <= 99 && y >= 1 && y <= 99 ? { x, y } : undefined;
 
   return <>
@@ -89,22 +99,10 @@ function SpotForm({ spot }: { spot?: Spot }) {
             {errorFor('title')}
           </label>
           <div className="field-row">
-            <label className="field"><span id="label-ward">Тип варда</span>
-              <select {...field('ward')} value={draft.ward} onChange={(e) => change('ward', e.target.value as Draft['ward'])}>
-                {Object.entries(wardLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>{errorFor('ward')}
-            </label>
-            <label className="field"><span id="label-side">Сторона</span>
-              <select {...field('side')} value={draft.side} onChange={(e) => change('side', e.target.value as Draft['side'])}>
-                {Object.entries(sideLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>{errorFor('side')}
-            </label>
+            {selectField('ward', 'Тип варда', wardLabels)}
+            {selectField('side', 'Сторона', sideLabels)}
           </div>
-          <label className="field"><span id="label-phase">Стадия игры</span>
-            <select {...field('phase')} value={draft.phase} onChange={(e) => change('phase', e.target.value as Draft['phase'])}>
-              {Object.entries(phaseLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>{errorFor('phase')}
-          </label>
+          {selectField('phase', 'Стадия игры', phaseLabels)}
           <label className="field"><span id="label-note">Как использовать</span>
             <textarea {...field('note')} rows={5} value={draft.note} onChange={(e) => change('note', e.target.value)} placeholder="Какой проход видно с этой позиции? Когда стоит поставить вард?" required />
             {errorFor('note')}
@@ -134,7 +132,7 @@ function SpotForm({ spot }: { spot?: Spot }) {
 
 function EditSavedSpot({ id }: { id: string }) {
   const { search } = useLocation();
-  const { result, retry } = useResource<Spot>('/spots/' + encodeURIComponent(id));
+  const { result, retry } = useResource<Spot>(spotPath(id));
   if (result?.data) return <SpotForm key={id} spot={result.data} />;
   return <><BackLink to={'/' + search}>К карте</BackLink>{result?.error ? <RequestError error={result.error} retry={retry} /> : <Loading />}</>;
 }

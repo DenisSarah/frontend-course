@@ -1,11 +1,11 @@
 import express from 'express';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import type { Spot } from '../shared/model.ts';
 import { createApi } from './api.ts';
-import { createStore, setupStatements } from './store.ts';
+import { createStore, seedStatements } from './store.ts';
 
 export const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 
@@ -15,7 +15,9 @@ export function createApp({ dataFile = process.env.DATA_FILE || 'data/atlas.sqli
   const db = new DatabaseSync(path);
   try {
     db.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; BEGIN IMMEDIATE');
-    for (const { sql, args } of setupStatements) db.prepare(sql).run(...args);
+    const existing = db.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'atlas_meta'").get();
+    if (!existing) db.exec(readFileSync(new URL('../drizzle/0000_atlas.sql', import.meta.url), 'utf8'));
+    for (const { sql, args } of seedStatements) db.prepare(sql).run(...args);
     db.exec('COMMIT');
   } catch (error) {
     db.close();

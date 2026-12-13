@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { phaseLabels, sideLabels, wardLabels } from '../../shared/model';
 import type { Spot } from '../../shared/model';
-import { useResource } from '../api';
-import { Arrow, Loading, RequestError, WardIcon } from '../ui';
+import { spotPath, useResource } from '../api';
+import { Arrow, Loading, RequestError, SelectOptions, WardIcon } from '../ui';
 import WardMap from '../WardMap';
 
 function SpotList({ spots, url }: { spots: Spot[]; url: (id: string) => string }) {
@@ -33,9 +33,9 @@ export default function Atlas() {
     const value = params.get(key);
     if (value && Object.hasOwn(labels, value)) filters.set(key, value);
   }
-  const query = filters.toString();
-  const { result, retry } = useResource<Spot[]>('/spots' + (query ? '?' + query : ''));
-  const spotUrl = (id: string) => '/spots/' + encodeURIComponent(id) + (query ? '?' + query : '');
+  const query = filters.size ? '?' + filters.toString() : '';
+  const { result, retry } = useResource<Spot[]>('/spots' + query);
+  const spotUrl = (id: string) => spotPath(id) + query;
   const hasFilters = !!query || !!searchText;
   function update(key: string, value: string) {
     setParams((current) => {
@@ -63,13 +63,13 @@ export default function Atlas() {
       <label className="filter-field"><span>Сторона</span>
         <select value={filters.get('side') || ''} onChange={(e) => update('side', e.target.value)}>
           <option value="">Обе стороны</option>
-          {Object.entries(sideLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          <SelectOptions labels={sideLabels} />
         </select>
       </label>
       <label className="filter-field"><span>Стадия</span>
         <select value={filters.get('phase') || ''} onChange={(e) => update('phase', e.target.value)}>
           <option value="">Весь матч</option>
-          {Object.entries(phaseLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          <SelectOptions labels={phaseLabels} />
         </select>
       </label>
       {hasFilters && <button type="button" className="text-button reset-filters" onClick={() => setParams({})}>Сбросить</button>}

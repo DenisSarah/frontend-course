@@ -1,18 +1,11 @@
-import type { Phase, Side, Spot, SpotInput, Ward } from '../shared/model.ts';
+import type { Filters, Spot, SpotInput } from '../shared/model.ts';
 import { initialSpots } from './seeds.ts';
 
-export type SqlValue = string | number;
+type SqlValue = string | number | null;
 
 export interface SqlDriver {
   all(sql: string, args: SqlValue[]): Spot[] | Promise<Spot[]>;
   run(sql: string, args: SqlValue[]): number | Promise<number>;
-}
-
-interface Filters {
-  q?: string;
-  side?: Side;
-  ward?: Ward;
-  phase?: Phase;
 }
 
 const columns = 'id, title, side, ward, phase, x, y, note';
@@ -25,17 +18,6 @@ function values(spot: SpotInput): SqlValue[] {
 
 type Statement = { sql: string; args: SqlValue[] };
 
-export const schemaStatements: Statement[] = [
-  { sql: 'CREATE TABLE IF NOT EXISTS atlas_meta (version INTEGER PRIMARY KEY)', args: [] },
-  {
-    sql: `CREATE TABLE IF NOT EXISTS spots (
-      id TEXT PRIMARY KEY, title TEXT NOT NULL, side TEXT NOT NULL, ward TEXT NOT NULL,
-      phase TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, note TEXT NOT NULL, search_text TEXT NOT NULL
-    )`,
-    args: [],
-  },
-];
-
 export const seedStatements: Statement[] = [
   ...initialSpots.slice().reverse().map((spot) => ({
     sql: `${insert} SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM atlas_meta WHERE version = 1)`,
@@ -44,25 +26,18 @@ export const seedStatements: Statement[] = [
   { sql: 'INSERT OR IGNORE INTO atlas_meta(version) VALUES (1)', args: [] },
 ];
 
-export const setupStatements = [...schemaStatements, ...seedStatements];
-
 export function createStore(db: SqlDriver) {
   return {
-    list({ q, side, ward, phase }: Filters) {
-      const conditions: string[] = [];
-      const args: SqlValue[] = [];
-      for (const [column, value] of Object.entries({ side, ward, phase })) {
-        if (value) {
-          conditions.push(column + ' = ?');
-          args.push(value);
-        }
-      }
-      if (q?.trim()) {
-        conditions.push('instr(search_text, ?) > 0');
-        args.push(normalize(q));
-      }
-      const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
-      return db.all(`SELECT ${columns} FROM spots${where} ORDER BY rowid DESC`, args);
+    list({ side, ward, phase, q = '' }: Filters) {
+      return db.all(
+        `SELECT ${columns} FROM spots
+         WHERE side = COALESCE(?, side)
+           AND ward = COALESCE(?, ward)
+           AND phase = COALESCE(?, phase)
+           AND instr(search_text, ?) > 0
+         ORDER BY rowid DESC`,
+        [side ?? null, ward ?? null, phase ?? null, normalize(q)],
+      );
     },
 
     async get(id: string) {

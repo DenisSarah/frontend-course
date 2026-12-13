@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 
 const baseUrl = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
+export function spotPath(id: string) {
+  return '/spots/' + encodeURIComponent(id);
+}
+
 export class ApiError extends Error {
   status: number;
   fields: Record<string, string>;

@@ -8,6 +8,10 @@ export function useNotice() {
   return useContext(NoticeContext);
 }
 
+export function SelectOptions({ labels }: { labels: Record<string, string> }) {
+  return Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>);
+}
+
 export function WardIcon({ ward }: { ward: Ward }) {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

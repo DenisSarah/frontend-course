@@ -1,64 +1,17 @@
-## Структура
+# Фронтенд
 
-```text
-mini-homeworks/
-  01/       — каталог героев Dota 2 (React + Vite)
-  02/       — команды Dota 2 (React + Express)
-  03/       — подбор игроков Dota 2 и оптимизации React
-homeworks/
-  01/       — сборки Dota 2 (React + TypeScript + localStorage)
-  02/       — журнал матчей Dota 2 (React + Express)
-final-project/ — Атлас обзора: тактическая карта вардов Dota 2
-```
+Итоговый проект — **Атлас обзора**, карта вардов Dota 2. [Сайт](https://dota-ward-atlas.pages.dev/) · [API](https://dota-ward-atlas.pages.dev/api/spots) · [Код и запуск](final-project/)
 
-## ДЗ 1 в браузере
+## Задания
 
-[Открыть сайт](https://dota-hero-builds-denissarah.pages.dev) — без установки и запуска. Созданные сборки сохраняются в браузере посетителя.
+Для мини-ДЗ и домашних работ нужны Node.js 24.19+ и pnpm 11.25.0. Выполнить `pnpm install` в корне, затем выбрать команду.
 
-Код, описание и скриншоты: [homeworks/01](homeworks/01).
+| Папка | Задание | Запуск |
+| --- | --- | --- |
+| [mini-homeworks/01](mini-homeworks/01/) | Каталог героев | `pnpm dev` |
+| [mini-homeworks/02](mini-homeworks/02/) | Команды Dota 2 | `pnpm dev:02` |
+| [mini-homeworks/03](mini-homeworks/03/) | Игроки и оптимизации React | `pnpm dev:03` |
+| [homeworks/01](homeworks/01/) | Сборки героев · [сайт](https://dota-hero-builds-denissarah.pages.dev/) | `pnpm dev:hw01` |
+| [homeworks/02](homeworks/02/) | Журнал матчей | `pnpm dev:hw02` |
 
-## Запуск
-
-Нужны Node.js 24.19+ и pnpm 11.25.0. Команды из корня проекта:
-
-```bash
-pnpm install
-pnpm dev
-```
-
-Адрес приложения Vite покажет в терминале, обычно http://127.0.0.1:5173.
-
-Вторая мини-ДЗ:
-
-```bash
-pnpm dev:02
-```
-
-Клиент и сервер: http://127.0.0.1:5175.
-
-Третья мини-ДЗ:
-
-```bash
-pnpm dev:03
-```
-
-Приложение: http://127.0.0.1:5177. Варианты для сравнения — в `mini-homeworks/03/README.md`.
-
-Первое большое ДЗ:
-
-```bash
-pnpm dev:hw01
-```
-
-Приложение: http://127.0.0.1:5181.
-
-Второе большое ДЗ: `pnpm dev:hw02` — http://127.0.0.1:5182. [Описание и маршруты](homeworks/02/README.md).
-
-```bash
-pnpm build
-pnpm lint
-```
-
-## Итоговый проект
-
-[Атлас обзора](https://dota-ward-atlas.pages.dev/) · [API](https://dota-ward-atlas.pages.dev/api/spots) · [Код и инструкция](final-project/README.md).
+Итоговый проект запускается отдельно из папки `final-project`.

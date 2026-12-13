@@ -16,8 +16,21 @@ export const spotSchema = z.strictObject({
   note: z.string('Опишите позицию.').trim().min(10, 'Добавьте хотя бы 10 символов.').max(900, 'Не более 900 символов.'),
 });
 
+export const filtersSchema = spotSchema
+  .pick({ side: true, ward: true, phase: true })
+  .extend({ q: z.string().trim().max(120, 'Не более 120 символов.') })
+  .partial();
+
+export function fieldErrors(error: z.ZodError) {
+  const fields: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const field = issue.path[0];
+    if (typeof field === 'string') fields[field] ??= issue.message;
+  }
+  return fields;
+}
+
 export type SpotInput = z.infer<typeof spotSchema>;
 export type Spot = SpotInput & { id: string };
-export type Side = SpotInput['side'];
+export type Filters = z.infer<typeof filtersSchema>;
 export type Ward = SpotInput['ward'];
-export type Phase = SpotInput['phase'];

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { phaseLabels, sideLabels, wardLabels } from '../../shared/model';
 import type { Spot } from '../../shared/model';
-import { useMutation, useResource } from '../api';
+import { spotPath, useMutation, useResource } from '../api';
 import { BackLink, Loading, RequestError, useNotice, WardIcon } from '../ui';
 import WardMap from '../WardMap';
 
@@ -10,6 +10,7 @@ function SpotView({ spot }: { spot: Spot }) {
   const { search } = useLocation();
   const navigate = useNavigate();
   const notify = useNotice();
+  const path = spotPath(spot.id);
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState('');
   const { run, pending } = useMutation();
@@ -19,7 +20,7 @@ function SpotView({ spot }: { spot: Spot }) {
   async function remove() {
     setError('');
     try {
-      const response = await run('/spots/' + encodeURIComponent(spot.id), 'DELETE');
+      const response = await run(path, 'DELETE');
       if (response) {
         dialog.current?.close();
         notify('Точка удалена.');
@@ -46,7 +47,7 @@ function SpotView({ spot }: { spot: Spot }) {
         </dl>
         <h2>Как использовать</h2>
         <p className="note">{spot.note}</p>
-        <div className="actions"><Link className="button button-secondary" to={'/spots/' + encodeURIComponent(spot.id) + '/edit' + search}>Редактировать</Link>
+        <div className="actions"><Link className="button button-secondary" to={path + '/edit' + search}>Редактировать</Link>
           <button type="button" className="text-button danger-text" onClick={() => { setError(''); dialog.current?.showModal(); }}>Удалить</button></div>
       </section>
     </div>
@@ -63,7 +64,7 @@ function SpotView({ spot }: { spot: Spot }) {
 export default function SpotDetail() {
   const id = useParams().id!;
   const { search } = useLocation();
-  const { result, retry } = useResource<Spot>('/spots/' + encodeURIComponent(id));
+  const { result, retry } = useResource<Spot>(spotPath(id));
   return <>
     <BackLink to={'/' + search}>К карте</BackLink>
     {!result ? <Loading /> : result.error ? <RequestError error={result.error} retry={retry} /> : <SpotView key={id} spot={result.data} />}
