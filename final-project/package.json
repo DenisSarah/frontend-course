@@ -8,7 +8,7 @@
     "build": "tsc && vite build",
     "start": "node --env-file-if-exists=.env server/index.ts --production",
     "lint": "eslint .",
-    "build:host": "pnpm build && wrangler deploy --dry-run --outdir .wrangler/bundle --minify && node hosting/build.mjs"
+    "build:host": "pnpm build && wrangler deploy --dry-run --outdir .wrangler/bundle --minify"
   },
   "dependencies": {
     "react": "19.2.8",

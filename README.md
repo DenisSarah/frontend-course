@@ -1,6 +1,6 @@
 # Фронтенд
 
-Итоговый проект — **Атлас обзора**, карта вардов Dota 2. [Сайт](https://dota-ward-atlas.pages.dev/) · [API](https://dota-ward-atlas.pages.dev/api/spots) · [Код и запуск](final-project/)
+Итоговый проект — **Атлас обзора**, карта вардов Dota 2. [Открыть карту](https://dota-ward-atlas.pages.dev/) · [Код и запуск](final-project/)
 
 ## Задания
 

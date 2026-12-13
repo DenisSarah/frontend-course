@@ -26,6 +26,16 @@ pnpm dev
 
 Настройки по умолчанию есть в [.env.example](.env.example). В `.env` можно задать порт (`PORT`), путь к базе (`DATA_FILE`) и публичный адрес API (`VITE_API_URL`). Доступ к D1 есть только у сервера.
 
+На Cloudflare фронтенд размещён в Pages. Запросы к `/api` идут в Worker с базой D1. Для публикации существующего проекта выполнить:
+
+```bash
+pnpm build
+pnpm exec wrangler deploy --minify
+pnpm exec wrangler pages deploy --cwd hosting/pages --branch main
+```
+
+Для первой публикации в своём аккаунте создайте проект Pages и базу D1. Укажите их в конфигурациях Wrangler и примените схему к пустой базе командой `pnpm exec wrangler d1 execute DB --remote --file drizzle/0000_atlas.sql`.
+
 ## Маршруты
 
 Карта — `/`, карточка — `/spots/:id`, создание — `/spots/new`, редактирование — `/spots/:id/edit`.
